@@ -292,6 +292,7 @@ function read() {
 }
 addEventListener("keydown", e => {
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code) && $("panel").hidden && $("talk").hidden && $("shop").hidden) e.preventDefault(); if (e.repeat) return;
+  if (!$("install").hidden) { if (e.code === "Escape") $("install").hidden = true; return; }
   if (!$("online").hidden) { if (e.code === "Escape") onlineClose(); return; }  // typing a name or a room number
   if (!$("pick").hidden && (e.code === "Escape" || e.code === "Enter" && e.target === document.body)) { $("pick").hidden = true; return; }
   if (!$("market").hidden && (e.code === "Escape" || e.code === "KeyP")) return marketClose(); if (e.code === "Escape" || e.code === "KeyP") { if (G.paused) resume(); else pause(); return; } if (!$("market").hidden) { if (e.code === "KeyE") marketClose(); return; } if (!$("pick").hidden) return; if (!$("panel").hidden) return; if (!$("talk").hidden) { if (e.code === "KeyE") { $("talk").hidden = true; } return; } if (!$("shop").hidden) { if (e.code === "KeyG" || e.code === "KeyE") $("shop").hidden = true; return; }

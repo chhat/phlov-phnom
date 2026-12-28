@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ផ្លូវកំពូលភ្នំ</title>
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0e1614">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -27,7 +33,7 @@
 <div id="shop" hidden><div class="card"><b id="shopname"></b><p id="shoptip"></p><span>ពណ៌ឡាន</span><div class="row" id="paints"></div><span>ពណ៌កង់</span><div class="row" id="rims"></div><span>គ្រឿងតុបតែង</span><div class="row" id="parts"></div><div class="row"><button class="btn main" id="shopok">រួចរាល់</button></div></div></div>
 <div id="panel"><div class="card">
   <h1 id="title">ផ្លូវកំពូលភ្នំ</h1><p id="lead"></p><div id="stats"></div>
-  <div class="row" id="driverrow"><button class="btn" id="driverbtn"></button><button class="btn" id="marketbtn"></button><button class="btn" id="onlinebtn">លេងជាមួយគេ Online</button></div>
+  <div class="row" id="driverrow"><button class="btn" id="driverbtn"></button><button class="btn" id="marketbtn"></button><button class="btn" id="onlinebtn">លេងជាមួយគេ Online</button><button class="btn" id="installbtn" hidden>ដំឡើងហ្គេម</button></div>
   <div class="row" id="go"></div>
   <div id="keys"></div>
   <div id="opts"><label><input type="checkbox" id="sound"> សំឡេង</label><label>គុណភាពរូប <select id="quality"><option value="auto">ស្វ័យប្រវត្តិ</option><option value="high">ខ្ពស់</option><option value="low">លឿន</option></select></label></div>
@@ -41,6 +47,7 @@
     <div class="row"><button class="btn" id="opublic">ចូលលេងសាធារណៈ</button></div></div>
   <div id="oroom" hidden><p id="ocodebox"></p><p class="how" id="ohint"></p><ul id="oplayers"></ul><span>យានរបស់អ្នក</span><div class="row" id="ocars"></div><p class="how" id="owait">រង់ចាំម្ចាស់បន្ទប់ចាប់ផ្តើម...</p><div class="row"><button class="btn main" id="ostartrace"></button></div></div>
   <p id="omsg" role="status"></p><div class="row"><button class="btn" id="oback">ចេញ</button></div></div></div>
+<div id="install" hidden><div class="card"><b id="installtitle">ដំឡើងហ្គេម</b><ol id="installsteps"></ol><p class="how">ដំឡើងរួច ហ្គេមមាន icon ផ្ទាល់ ហើយលេងម្នាក់បានដោយគ្មានអ៊ីនធឺណិត។</p><div class="row"><button class="btn main" id="installok">រួចរាល់</button></div></div></div>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/peerjs.min.js"></script>
 <script src="js/util.js"></script>
@@ -57,6 +64,7 @@
 <script src="js/game.js"></script>
 <script src="js/net.js"></script>
 <script src="js/online.js"></script>
+<script src="js/install.js"></script>
 <script src="js/selftest.js"></script>
 </body>
 </html>
