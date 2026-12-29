@@ -32,13 +32,16 @@
 <div id="talk" hidden><div class="card"><b id="who"></b><p id="say"></p><div class="row"><button class="btn main" id="talkok">បន្ត</button></div></div></div>
 <div id="shop" hidden><div class="card"><b id="shopname"></b><p id="shoptip"></p><span>ពណ៌ឡាន</span><div class="row" id="paints"></div><span>ពណ៌កង់</span><div class="row" id="rims"></div><span>គ្រឿងតុបតែង</span><div class="row" id="parts"></div><div class="row"><button class="btn main" id="shopok">រួចរាល់</button></div></div></div>
 <div id="panel"><div class="card">
+  <div id="orn" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <h1 id="title">ផ្លូវកំពូលភ្នំ</h1><p id="lead"></p><div id="stats"></div>
-  <div class="row" id="driverrow"><button class="btn" id="driverbtn"></button><button class="btn" id="marketbtn"></button><button class="btn" id="onlinebtn">លេងជាមួយគេ Online</button><button class="btn" id="installbtn" hidden>ដំឡើងហ្គេម</button></div>
-  <div class="row" id="go"></div>
+  <div class="row" id="driverrow"><button class="btn" id="driverbtn"></button><button class="btn" id="marketbtn"></button><button class="btn" id="onlinebtn">លេងជាមួយគេ Online</button><button class="btn" id="installbtn" hidden>ដំឡើងហ្គេម</button><button class="btn" id="setbtn" aria-label="ការកំណត់">⚙</button></div>
+  <div id="stage"></div><div id="faces" role="group" aria-label="អ្នកបើក"></div><div id="vehrow" role="group" aria-label="យាន"></div><div id="mapcap">ជ្រើសផ្លូវ <small>‹ អូសមើលផែនទីផ្សេង ›</small></div>
+  <div class="row" id="maprow"><button class="btn" data-map="mountain">ផែនទីភ្នំ</button><button class="btn" data-map="desert">ផែនទីវាលខ្សាច់</button><button class="btn" data-map="forest">ផែនទីព្រៃ</button><button class="btn" data-map="beach">ផែនទីឆ្នេរ</button><button class="btn" data-map="snow">ផែនទីព្រិល</button><button class="btn" data-map="city">ផែនទីភ្នំពេញ</button><button class="btn" data-map="rice">ផែនទីស្រែ</button></div>
+  <div id="kmrow" role="group" aria-label="ចម្ងាយ"></div><div class="row" id="go"></div>
   <div id="keys"></div>
   <div id="opts"><label><input type="checkbox" id="sound"> សំឡេង</label><label>គុណភាពរូប <select id="quality"><option value="auto">ស្វ័យប្រវត្តិ</option><option value="high">ខ្ពស់</option><option value="low">លឿន</option></select></label></div>
 </div></div>
-<div id="pick" hidden><div class="card"><b id="picktitle">ជ្រើសរើសអ្នកបើក</b><div id="drivers"></div><div class="row"><button class="btn main" id="pickok">រួចរាល់</button></div></div></div>
+<div id="pick" hidden><div id="pickstage"></div><div class="card"><b id="picktitle">ជ្រើសរើសអ្នកបើក</b><div id="drivers"></div><div class="row"><button class="btn main" id="pickok">រួចរាល់</button></div></div></div>
 <div id="market" hidden><div class="card"><b id="markettitle">ផ្សារលក់យាន</b><p id="purse"></p><div id="goods"></div><p class="how">បើកបានលុយ៖ 1 ម៉ែត្រ = 1៛ · ប៉ោតសាំង = 200៛ · ដឹកដល់ ទទួលរង្វាន់ថែម។ លុយក្នុងហ្គេមប៉ុណ្ណោះ។</p><div class="row"><button class="btn main" id="marketok">រួចរាល់</button></div></div></div>
 <div id="online" hidden><div class="card"><b id="onlinetitle">លេងជាមួយគេ Online</b>
   <div id="ostart"><label>ឈ្មោះក្នុងហ្គេម <input id="oname" maxlength="14" autocomplete="off" placeholder="អ្នកលេង"></label><p class="how">កុំដាក់ឈ្មោះពិត លេខទូរស័ព្ទ ឬអាសយដ្ឋាន។</p>
@@ -59,9 +62,17 @@
 <script src="js/garage.js"></script>
 <script src="js/drivers.js"></script>
 <script src="js/vehicles.js"></script>
+<script src="js/finish.js"></script>
+<script src="js/car-truck.js"></script>
+<script src="js/car-jeep.js"></script>
+<script src="js/car-sport.js"></script>
+<script src="js/car-tuktuk.js"></script>
+<script src="js/car-bus.js"></script>
+<script src="js/car-moto.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/market.js"></script>
 <script src="js/game.js"></script>
+<script src="js/menu.js"></script>
 <script src="js/net.js"></script>
 <script src="js/online.js"></script>
 <script src="js/install.js"></script>

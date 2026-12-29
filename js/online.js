@@ -69,8 +69,8 @@ function nameTag(text) {
 }
 function ghost(id) {
   let g = Online.ghosts.get(id); const p = Online.room && Online.room.players.get(id); if (g || !p || id === Online.room.me) return g;
-  const car = new Car(p.car), mesh = carMesh(p.car, p.look), who = [buildDriver(p.driver), buildMate(p.driver)], size = p.car === "sport" ? .82 : .95;
-  who.forEach((h, i) => { if (!h) return; mesh.body.add(h); h.position.set(...(i ? mesh.mateAt : mesh.seat)); h.rotation.set(0, 0, 0); h.scale.setScalar(i ? h.size * (p.car === "sport" ? .84 : .97) : size); pose(h, i ? (p.car === "moto" ? { ...RIDE, ...ASTRIDE } : RIDE) : mesh.pose, 1); });
+  const car = new Car(p.car), mesh = carMesh(p.car, p.look, true), who = [buildDriver(p.driver), buildMate(p.driver)], size = VIEW[p.car].sit;
+  who.forEach((h, i) => { if (!h) return; mesh.body.add(h); h.position.set(...(i ? mesh.mateAt : mesh.seat)); h.rotation.set(0, 0, 0); h.scale.setScalar(i ? h.size * VIEW[p.car].mate : size); pose(h, i ? (VIEW[p.car].astride ? { ...RIDE, ...ASTRIDE } : RIDE) : mesh.pose, 1); });
   const tag = nameTag(p.name); scene.add(mesh, tag); mesh.visible = tag.visible = false;
   g = { id, name: p.name, car, mesh, tag, to: null }; Online.ghosts.set(id, g); return g;
 }

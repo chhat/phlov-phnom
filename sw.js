@@ -3,7 +3,8 @@
 // A new game file must be added to FILES.
 const CACHE = "phlov-phnom-1", FILES = ["./", "index.html", "style.css", "manifest.webmanifest",
   "fonts/kantumruypro.woff2", "fonts/moul.woff2", "vendor/three.min.js", "vendor/peerjs.min.js",
-  ...["util", "shapes", "people", "road", "car", "world", "garage", "drivers", "vehicles", "sound", "market", "game", "net", "online", "install", "selftest"].map(n => `js/${n}.js`),
+  ...["util", "shapes", "people", "road", "car", "world", "garage", "drivers", "vehicles", "finish", "car-truck", "car-jeep", "car-sport", "car-tuktuk", "car-bus", "car-moto", "sound", "market", "game", "menu", "net", "online", "install", "selftest"].map(n => `js/${n}.js`),
+  ...["mountain", "desert", "forest", "beach", "snow", "city", "rice"].map(n => `thumbs/${n}.jpg`),
   ...["icon-192", "icon-512", "maskable-512", "apple-touch-icon"].map(n => `icons/${n}.png`)];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(k => k.startsWith("phlov-phnom-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

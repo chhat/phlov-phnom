@@ -1,12 +1,12 @@
 "use strict";
 // The people the player can drive as. Only the looks change: driving and rules are the same for everyone.
 const DRIVERS = [
-  { name: "ពិសិដ្ឋ", about: "ប្រុសក្មេង", look: { cloth: "#26272c", top: "#e6e3dc", trim: "#3a3a40", jacket: "#23242a", hair: "#140e0b", hairdo: "spiky", long: true, shoe: "sneaker", krama: true, gloves: "#1b1b1d" } },
-  { name: "នារី", about: "ស្រីក្មេង", look: { woman: true, cloth: "#6f6647", top: "#eeeae2", trim: "#c8502c", jacket: "#2a2c38", hair: "#1a100b", hairdo: "tail", long: true, crop: true, pockets: true, shoe: "sneaker", shoeColor: "#3a3b40", gloves: "#1b1b1d", size: .97 } },
-  { name: "លោកតា លោកយាយ", about: "តាបើក យាយជិះជាមួយ", look: { old: true, beard: false, glasses: true, cloth: "#5d5348", top: "#e9dfc8", trim: "#6a4a2a", long: true, krama: true },
-    mate: { old: true, beard: false, woman: true, cloth: "#5a3a2c", top: "#efe4cd", trim: GOLD, hairdo: "bun", long: true, krama: true, size: .92 } },
-  { name: "សោភ័ណ", about: "ស្រីម៉ូដែល", look: { woman: true, cloth: "#3f648c", top: "#1d1a17", trim: GOLD, jacket: "#17161a", hair: "#3b2015", hairdo: "wave", long: true, crop: true, shorts: true, shades: true, shoe: "boot", size: .99 } },
-  { name: "ខេមរបូត", about: "មនុស្សយន្ត", look: { robot: true } }
+  { name: "ពិសិដ្ឋ", about: "អ្នកបើកលឿន ចិត្តក្លាហាន", look: { cloth: "#1d1e23", top: "#e6e3dc", trim: GOLD, jacket: "#17161a", collar: "#8e1f22", toggles: GOLD, hair: "#140e0b", hairdo: "spiky", long: true, shoe: "sneaker", shoeColor: "#b8332c", krama: true, gloves: "#1b1b1d" } },
+  { name: "នារី", about: "ជាងម៉ាស៊ីន ភ្នែកមុត", look: { woman: true, cloth: "#55503a", top: "#fbf4e2", trim: "#e2703a", jacket: "#1f5a4e", collar: "#1f5a4e", toggles: "#fbf4e2", hair: "#1a100b", hairdo: "tail", long: true, crop: true, pockets: true, shoe: "sneaker", shoeColor: "#3a3b40", gloves: "#1b1b1d", size: .97 } },
+  { name: "លោកតា លោកយាយ", about: "ស្គាល់គ្រប់ផ្លូវ ស្រលាញ់គ្នាជានិច្ច", look: { old: true, beard: false, glasses: true, cloth: "#4a3f35", top: "#e9dfc8", trim: "#6a4a2a", collar: "#d8cbb0", toggles: "#8a5a2a", long: true, krama: true },
+    mate: { old: true, beard: false, woman: true, cloth: "#6a2a3a", top: "#4b2340", trim: GOLD, collar: "#4b2340", toggles: GOLD, bands: GOLD, pin: GOLD, earrings: GOLD, hairdo: "bun", long: true, size: .92 } },
+  { name: "សោភ័ណ", about: "តារាម៉ូដ ស្ងប់ស្ងាត់ និងទំនុកចិត្ត", look: { woman: true, cloth: "#17161a", top: "#1d1a17", trim: GOLD, jacket: "#8e1f22", collar: GOLD, toggles: GOLD, earrings: GOLD, hair: "#3b2015", hairdo: "wave", long: true, crop: true, shorts: true, shades: true, shoe: "boot", size: .99 } },
+  { name: "ខេមរបូត", about: "មនុស្សយន្តស្ពាន់ ចិត្តល្អ និយាយត្រង់", look: { robot: true } }
 ];
 
 // Khmer-bot: the same joints as a person, made of metal plates
@@ -16,7 +16,7 @@ function robot() {
   const part = (parent, x, y, z, k) => { const o = new T.Group(); o.position.set(x, y, z); meshes(k, o); parent.add(o); return o; };
   let k = kit3(); k.chrome.add(limb([[-.1, .09, .06], [-.04, .15, .1], [.05, .14, .095], [.11, .1, .07]]), IRON); k.matte.add(limb([[.08, .075, .06], [.17, .07, .055]]), DARK); j.hip = part(g, 0, .95, 0, k);
   k = kit3(); k.matte.add(limb([[.02, .07, .055], [.2, .09, .065]]), DARK); k.chrome.add(limb([[.17, .1, .08], [.27, .17, .11, .006, 2.8], [.4, .19, .105, 0, 3], [.48, .16, .08, -.008, 3], [.52, .07, .05]], 20), COPPER);
-  k.chrome.add(new T.TorusGeometry(.055, .012, 6, 24), IRON, 0, .34, .112); k.lamp.add(BALL, EYE, 0, .34, .11, 0, 0, 0, .032, .032, .012); k.matte.add(limb([[.5, .032, .032], [.62, .03, .03]]), DARK); krama(k.matte); j.torso = part(j.hip, 0, .08, 0, k);
+  k.chrome.add(new T.TorusGeometry(.055, .012, 6, 24), IRON, 0, .34, .112); k.lamp.add(BALL, EYE, 0, .34, .11, 0, 0, 0, .032, .032, .012); k.matte.add(limb([[.5, .032, .032], [.62, .03, .03]]), DARK); krama(k.matte); k.chrome.add(new T.TorusGeometry(.088, .009, 6, 28), GOLD, 0, .34, .118); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; k.chrome.add(cone(.014, .045, 4), GOLD, Math.cos(a) * .108, .34 + Math.sin(a) * .108, .112, 0, 0, a - Math.PI / 2); } j.torso = part(j.hip, 0, .08, 0, k);
   k = kit3(); k.chrome.add(limb([[.04, .045, .045, .02], [.09, .085, .09, .01, 2.6], [.19, .105, .112, 0, 2.6], [.27, .085, .095, -.008], [.3, .03, .035, -.01]], 20), COPPER);
   k.matte.add(rbox(.16, .062, .03, .014), DARK, 0, .16, .1); for (const s of [-1, 1]) { k.lamp.add(BALL, EYE, s * .042, .16, .114, 0, 0, 0, .022, .022, .01); k.chrome.add(cyl(.038, .038, .03, 16), IRON, s * .11, .16, 0, 0, 0, Math.PI / 2); }
   k.matte.add(rbox(.07, .012, .012, .004), DARK, 0, .09, .093); j.head = part(j.torso, 0, .575, 0, k);
@@ -37,14 +37,14 @@ const buildDriver = i => person(DRIVERS[i].look), buildMate = i => DRIVERS[i].ma
 // how the rider beside the driver sits: hands on the knees
 const RIDE = { hipx: -.12, tx: .08, aLx: -.45, aLz: .09, aRx: -.45, aRz: -.09, fL: -.75, fR: -.75, lLx: -1.45, lRx: -1.45, sL: 1.25, sR: 1.25, y: 0 };
 
-// one picture of each driver for the choosing screen, taken with the game's own renderer
+// one head-and-shoulders picture of each driver, taken with the game's own renderer
 function portraits(renderer, resize) {
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, .6, .1, 30), sun = new T.DirectionalLight("#fff1d8", 2.2); scene.background = new T.Color("#31453f"); sun.position.set(1.5, 3, 4);
-  scene.add(new T.HemisphereLight("#eef6ff", "#6a5a44", 1.7), sun); renderer.setPixelRatio(1); renderer.setSize(300, 500, false);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, .1, 30), sun = new T.DirectionalLight("#ffe2bc", 2.3); scene.background = new T.Color("#3a2e3a"); sun.position.set(1.5, 3, 4);
+  scene.add(new T.HemisphereLight("#eef6ff", "#6a5a44", 1.8), sun); renderer.setPixelRatio(1); renderer.setSize(200, 200, false);
   const out = DRIVERS.map((d, i) => {
     const who = [buildDriver(i), buildMate(i)].filter(Boolean), two = who.length > 1;
-    who.forEach((o, n) => { o.scale.setScalar(o.size); o.position.set(two ? n ? .24 : -.24 : 0, 0, 0); o.rotation.y = two ? n ? -.15 : .15 : .22; scene.add(o); });
-    cam.position.set(0, 1.08, two ? 5.3 : 4.9); cam.lookAt(0, .95, 0); renderer.render(scene, cam); const url = renderer.domElement.toDataURL("image/jpeg", .9);
+    who.forEach((o, n) => { o.scale.setScalar(o.size); o.position.set(two ? n ? .19 : -.19 : 0, 0, 0); o.rotation.y = two ? n ? -.2 : .2 : .2; scene.add(o); });
+    const y = 1.72 * who[0].size; cam.position.set(0, y + .02, two ? 1.95 : 1.42); cam.lookAt(0, y - .03, 0); renderer.render(scene, cam); const url = renderer.domElement.toDataURL("image/jpeg", .9);
     for (const o of who) { scene.remove(o); freeMesh(o); } return url;
   });
   resize(); return out;

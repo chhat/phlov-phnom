@@ -33,7 +33,8 @@ class Car {
     let drive = 0, brake = 0; const back = input.brake > 0 && fwd < 1.2 && !input.gas;
     if (env.engine) { if (back) drive = -c.push * .45 * input.brake * clamp(1 + fwd / 6, 0, 1); else if (input.gas && !(fwd >= c.cap)) drive = c.push * input.gas * (fwd < 0 ? 1 : clamp((1 - (fwd / c.top) ** 2) * Math.min(1, 9 / Math.max(fwd, 1) + .32), 0, 1)); }
     if (input.brake && !(back && env.engine)) brake = c.brake * input.brake; if (input.gas && fwd < -1) brake = c.brake * .6; if (!input.gas && !input.brake) brake = c.m * .35; if (!env.engine) brake = Math.max(brake, c.m * 1.6); if (env.hold) brake = c.brake;
-    const cs = Math.cos(this.steer), sn = Math.sin(this.steer), wh = this.wheels, L = c.rest + c.rad; let touching = 0; this.load = 0;
+    this.braking = (input.brake > 0 && !back) || !!input.hand;
+    const cs = Math.cos(this.steer), sn = Math.sin(this.steer), wh = this.wheels, L = c.rest + c.rad; let touching = 0, drag0 = 0; this.load = 0;
     for (let i = 0; i < 4; i++) {
       const o = wh[i], ax = X.x * o.x + Y.x * this.ay + Z.x * o.z, ay = X.y * o.x + Y.y * this.ay + Z.y * o.z, az = X.z * o.x + Y.z * this.ay + Z.z * o.z, px = p.x + ax - Y.x * L, pz = p.z + az - Y.z * L;
       road.ground(px, pz, this.n, g); const yn = Y.x * g.nx + Y.y * g.ny + Y.z * g.nz; o.on = false; o.slip *= .9;
@@ -42,12 +43,12 @@ class Car {
       if (comp <= 0 || comp > L + 1.5) { o.comp = Math.max(0, o.comp - dt * 2); o.spin += fwd / c.rad * dt; continue; }
       const rx = ax - Y.x * t, ry = ay - Y.y * t, rz = az - Y.z * t, vx = v.x + w.y * rz - w.z * ry, vy = v.y + w.z * rx - w.x * rz, vz = v.z + w.x * ry - w.y * rx, vn = vx * g.nx + vy * g.ny + vz * g.nz;
       let N = this.k * comp - this.cd * vn * (vn > 0 ? 1.2 : .9) + (comp - wh[i ^ 1].comp) * this.k * c.roll; if (comp > c.rest) N += (comp - c.rest) * this.k * 7;
-      o.comp = Math.min(comp, c.rest); N = clamp(N, 0, c.m * G9 * 2.5); o.on = true; touching++; this.load += N;
+      drag0 += SURF[g.sur].drag / 4; o.comp = Math.min(comp, c.rest); N = clamp(N, 0, c.m * G9 * 2.5); o.on = true; touching++; this.load += N;
       let fx = Z.x, fy = Z.y, fz = Z.z; if (o.f) { fx = Z.x * cs + X.x * sn; fy = Z.y * cs + X.y * sn; fz = Z.z * cs + X.z * sn; }
       let q = fx * g.nx + fy * g.ny + fz * g.nz; fx -= g.nx * q; fy -= g.ny * q; fz -= g.nz * q; q = 1 / Math.hypot(fx, fy, fz); fx *= q; fy *= q; fz *= q;
       const sx = g.ny * fz - g.nz * fy, sy = g.nz * fx - g.nx * fz, sz = g.nx * fy - g.ny * fx, vl = vx * fx + vy * fy + vz * fz, vs = vx * sx + vy * sy + vz * sz;
-      const lock = input.hand && !o.f, mu = (o.f ? c.mu : c.muR) * env.grip * (g.dirt ? .84 : 1) * (g.br ? .95 : 1), max = N * mu + .01, hold = c.m / 4 / dt * .35;
-      let fl = drive * c.drive[o.f ? 0 : 1] / 2, bf = brake * (o.f ? .3 : .2) + (lock ? c.brake * .35 : 0); if (fl > max * .93) fl = max * .93;  // a little help so power does not simply spin the wheels
+      const lock = input.hand && !o.f, mu = (o.f ? c.mu : c.muR) * env.grip * (g.dirt ? .84 : 1) * (g.br ? .95 : 1) * SURF[g.sur].grip, max = N * mu + .01, hold = c.m / 4 / dt * .35;
+      let fl = drive * c.drive[o.f ? 0 : 1] / 2, bf = brake * (o.f ? .3 : .2) + (lock ? c.brake * .35 : 0); { const most = max * (g.sur ? .8 : .93); if (fl > most) fl = most; }  // a little help so power does not simply spin the wheels
       bf = Math.min(bf, max * .9, Math.abs(vl) * hold); fl = clamp(fl - Math.sign(vl) * bf, -max, max);
       const a = Math.atan2(vs, Math.abs(vl) + 1.2) / c.peak; let ft = -tyre(a) * max * Math.sqrt(Math.max(.12, 1 - (fl / max) ** 2 * .8)) * (lock ? .55 : 1); ft = clamp(ft, -Math.abs(vs) * hold, Math.abs(vs) * hold);
       this.push(g.nx * N + fx * fl + sx * ft, g.ny * N + fy * fl + sy * ft, g.nz * N + fz * fl + sz * ft, rx + Y.x * c.lift, ry + Y.y * c.lift, rz + Y.z * c.lift);
@@ -65,7 +66,7 @@ class Car {
       const vn = vx * g.nx + vy * g.ny + vz * g.nz, N = clamp(c.m * (110 * pen - 6 * vn), 0, c.m * 60), f = Math.min(.5 * N, speed * c.m * 4) / (speed + .1); this.bump = Math.max(this.bump, Math.min(1, -vn / 8));
       this.push(g.nx * N - vx * f, g.ny * N - vy * f, g.nz * N - vz * f, rx, ry, rz);
     }
-    const drag = c.m * .012 + speed * speed * .42; if (speed > .3) { F.x -= v.x / speed * drag; F.y -= v.y / speed * drag; F.z -= v.z / speed * drag; }
+    const drag = c.m * (.012 + drag0 * G9 * Math.min(1, speed / 3)) + speed * speed * .42; if (speed > .3) { F.x -= v.x / speed * drag; F.y -= v.y / speed * drag; F.z -= v.z / speed * drag; }
     if (env.wind) { const f = env.wind * c.wind * c.m; this.push(-Math.cos(this.at.h) * f, 0, Math.sin(this.at.h) * f, 0, .25, 0); }
     v.addScaledVector(F, dt / c.m);
     const mx = M.dot(X) / this.I[0], my = M.dot(Y) / this.I[1], mz = M.dot(Z) / this.I[2]; w.addScaledVector(X, mx * dt).addScaledVector(Y, my * dt).addScaledVector(Z, mz * dt);
@@ -92,15 +93,20 @@ const _ax = new V3();
 function autopilot(car, road, G, out) {
   const s = car.at.s, v = Math.max(car.fwd, 0), c = car.c, mu = c.mu * G.env.grip; let want = 0;
   for (const f of road.fuels) { const ds = sOf(f.n) - s; if (ds > -2 && ds < 70 && !f.took) want = f.d; }
-  for (const o of G.rocks) { const e = road.ground(o.x, o.z, car.n, {}), ds = e.s - s; if (ds > -5 && ds < 60 && Math.abs(e.d) < e.w + 1) want = e.d > 0 ? clamp(e.d - o.r - 2.2, -e.w + 1.3, -.8) : clamp(e.d + o.r + 2.2, .8, e.w - 1.3); }  // a rock still in the air must not pull us to its side
   for (const f of road.falls) { const ds = sOf(f.n) - s; if (f.state < 2 && ds > -5 && ds < 90) want = -Math.sign(f.list[0].d) * 1.6; }
-  out.d = lerp(out.d || 0, want, .03);
+  // rocks and things on the road: look at all of them together and take the clear line nearest to the one we wanted
+  const near = []; for (const o of G.rocks) { const e = road.ground(o.x, o.z, car.n, {}), ds = e.s - s; if (ds > -5 && ds < 60 && Math.abs(e.d) < e.w + 1.2) near.push({ d: e.d, r: o.r, w: e.w }); }
+  let thing = false, first; for (const o of road.obs) { const ds = sOf(o.n) - s; if (ds > -4 && ds < 30 + v * 1.6 && Math.abs(o.d) < 7 && (first === undefined || ds < first + 14)) { if (!thing) first = ds; near.push({ d: o.d, r: o.r, w: road.at(o.n).w }); thing = true; } }  // one group at a time, or two sides leave no way through
+  if (near.length) { const edge = Math.min(...near.map(q => q.w)) - c.tx / 2 - .5, clear = d => Math.min(...near.map(q => Math.abs(d - q.d) - q.r - c.box[0])); let best = want, score = -1e9;
+    for (let d = -edge; d <= edge; d += .2) { const k = Math.min(clear(d), .7) * 10 - Math.abs(d - want) * .5 - Math.abs(d - (out.d || 0)) * .3; if (k > score) { score = k; best = d; } } want = best; }
+  out.d = lerp(out.d || 0, want, near.length ? .06 : .03);
   const L = 5 + v * .5, t = road.place(s + L, out.d), dx = t.x - car.p.x, dz = t.z - car.p.z, lx = dx * car.X.x + dz * car.X.z, lz = dx * car.Z.x + dz * car.Z.z, kap = 2 * lx / (lx * lx + lz * lz);
   out.steer = clamp((Math.atan(kap * c.wb * 2) * 1.15) / car.maxSteer(mu), -1, 1);
   const wet = G.env.grip < .95; let max = s < 10 ? 7 : wet ? Math.min(c.top * .4, 16) : (c.cap || c.top) * .8; const grip = Math.min(mu, c.tx / c.h * .8) * G9 * (wet ? .36 : .5);
-  for (let i = 0; i < 44; i++) { const k = Math.abs(road.at(car.n + i).k), vi = Math.sqrt(grip / Math.max(k, .001)); max = Math.min(max, Math.sqrt(vi * vi + 2 * mu * 3 * Math.max(0, i * DS - 4))); }
+  let slip = 1; for (let i = 0; i < 44; i++) { const p = road.at(car.n + i), k = Math.abs(p.k); slip = Math.min(slip, SURF[p.sur || 0].grip); const vi = Math.sqrt(grip * SURF[p.sur || 0].grip / Math.max(k, .001)); max = Math.min(max, Math.sqrt(vi * vi + 2 * mu * slip * 3 * Math.max(0, i * DS - 4))); }
+  if (road.flat) max = Math.min(max, thing ? (slip < .5 ? 13 : 19) : slip < .5 ? 13 : slip < .9 ? 21 : 38);  // loose ground: an easy pace
   for (const o of G.rocks) if (Math.hypot(o.x - car.p.x, o.z - car.p.z) < 40) max = Math.min(max, 11);
   for (const f of road.falls) { const ds = sOf(f.n) - s; if (f.state < 3 && ds > -5 && ds < 90) max = Math.min(max, wet ? 11 : 15); }
-  out.gas = v < max ? clamp((max - v) * .6, .1, 1) : 0; out.brake = v > max + .6 ? clamp((v - max) * .35, 0, wet ? .5 : 1) : 0; out.hand = false;
+  out.gas = v < max ? clamp((max - v) * .6, .1, road.flat && v > 9 ? (SURF[car.at.sur || 0].grip < .5 ? .3 : .55) : 1) : 0; out.brake = v > max + .6 ? clamp((v - max) * .35, 0, wet ? .5 : 1) : 0; out.hand = false;
   out.still = !(out.back > 0) && Math.abs(car.fwd) < .4 && s > 0 ? (out.still || 0) + 1 : 0; if (out.still > 120) { out.still = 0; out.back = 90; } if (out.back > 0 && car.fwd < -.5 && Math.abs(car.at.d) > road.at(car.n).w - 1.2 && car.at.d * (car.at.d - (out.was ?? car.at.d)) > 0) out.back = 0; out.was = car.at.d; if (out.back > 0) { out.back--; out.gas = 0; out.brake = 1; out.steer = -out.steer; } return out;  // nose against the wall: back out
 }

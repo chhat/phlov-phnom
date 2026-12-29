@@ -30,6 +30,8 @@ function human(o) {
   if (!coat && !o.crop) { for (const s of [-1, 1]) t.add(pipe([[s * .006, .452, .098], [s * .045, .505, .074], [s * .055, .53, .028], [s * .012, .54, -.052]], .013, 6), shade(top, .9));  // collar
   for (let i = 0; i < 4; i++) t.add(BALL, shade(top, .55), 0, .4 - i * .085, [.103, .115, .103, .093][i], 0, 0, 0, .009, .009, .006);
   t.add(rbox(.07, .06, .012, .005), shade(top, .93), W(.082), .31, .101, -.08, .32, 0); }
+  if (o.collar) t.add(cyl(.057, .066, .05, 18, true), o.collar, 0, .528, .002).add(new T.TorusGeometry(.058, .004, 5, 24), o.toggles || o.trim, 0, .553, .002, Math.PI / 2);
+  if (o.toggles) for (const y of [.22, .31, .4]) { const z = y > .35 ? .114 : y > .25 ? .128 : .116; for (const s of [-1, 1]) t.add(BALL, o.toggles, s * .043, y, z - .006, 0, 0, 0, .012, .01, .007); t.add(rbox(.08, .01, .008, .003), o.toggles, 0, y, z - .004); }
   if (o.krama) krama(t, o.sash);
   else if (o.sash) t.add(rbox(.075, .55, .05, .02), o.sash, 0, .27, .095, 0, 0, .7).add(rbox(.075, .55, .05, .02), o.sash, 0, .27, -.078, 0, 0, -.7);
   j.torso = joint(j.hip, 0, .08, 0, t);
@@ -56,6 +58,8 @@ function human(o) {
   if (o.glasses) for (const s of [-1, 1]) h.add(new T.TorusGeometry(.028, .0032, 5, 18), "#3a3128", s * .042, ey, faceZ(ey, .04) + .014).add(pipe([[s * .07, ey + .004, faceZ(ey, .04) + .01], [s * .109, ey + .002, .02], [s * .112, ey - .012, -.012]], .0032, 5), "#3a3128").add(pipe([[s * .014, ey + .006, faceZ(ey, .02) + .016], [0, ey + .01, faceZ(ey) + .012]], .0032, 5), "#3a3128");
   if (o.shades) for (const s of [-1, 1]) h.add(BALL, "#2a1c22", s * .037, .262, .099, -.75, s * .2, 0, .031, .022, .007).add(pipe([[s * .065, .26, .095], [s * .1, .235, .03], [s * .11, .18, -.005]], .004, 5), "#c9a24a");
   if (o.old && o.beard !== false) h.add(limb([[-.075, .006, .006, .082], [-.02, .03, .02, .085], [.02, .045, .03, .075], [.045, .05, .025, .062]]), hair).add(pipe([[-.045, .075, faceZ(.075, .045)], [0, .09, faceZ(.09) + .008], [.045, .075, faceZ(.075, .045)]], .01, 6), hair);
+  if (o.earrings) for (const s of [-1, 1]) h.add(BALL, o.earrings, s * .114, .112, -.004, 0, 0, 0, .009, .016, .009);
+  if (o.pin) h.add(pipe([[-.085, .15, -.15], [.085, .06, -.16]], .006, 6), o.pin).add(BALL, o.pin, -.09, .153, -.149, 0, 0, 0, .017);
   j.head = joint(j.torso, 0, .575, 0, h);
 
   for (const s of [-1, 1]) {
@@ -73,6 +77,7 @@ function human(o) {
 
     const th = B().add(limb([[-.43, W(.047), W(.05)], [-.3, W(.058), W(.062)], [-.14, W(.074), W(.078)], [-.02, W(.08), W(.084)], [.06, W(.055), W(.06)]]), o.shorts ? skin : o.cloth);
     if (o.shorts) th.add(limb([[-.17, W(.079), W(.083)], [-.14, W(.078), W(.082)], [-.02, W(.085), W(.089)], [.065, W(.06), W(.065)]]), o.cloth).add(limb([[-.178, W(.081), W(.085)], [-.155, W(.081), W(.085)]]), shade(o.cloth, 1.35));
+    if (o.bands) for (const [y, w] of [[-.34, .058], [-.3, .062], [-.12, .08]]) th.add(limb([[y, W(w), W(w + .004)], [y + .016, W(w + .002), W(w + .006)]]), o.bands);
     if (o.pockets) th.add(rbox(.035, .14, .1, .014), shade(o.cloth, .82), s * W(.07), -.22, 0);
     const sh = B();
     if (o.long && !o.shorts) sh.add(limb([[-.39, .046, .05], [-.33, .046, .051], [-.2, .05, .056, -.006], [-.09, .048, .053], [.035, .05, .053]]), o.cloth);

@@ -75,6 +75,7 @@ function shine(renderer, low) {
   const sun = new T.Mesh(new T.SphereGeometry(5, 12, 8), new T.MeshBasicMaterial()); sun.material.color.setRGB(9, 8, 6.5); sun.position.set(20, 32, 18); sky.add(sun);
   const env = new T.PMREMGenerator(renderer).fromScene(sky, .02).texture;
   for (const m of Object.values(CAR)) { m.envMap = env; m.envMapIntensity = .75; } CAR.glass.envMapIntensity = 1.6;
+  if (typeof reflect === "function") { shineWith = new T.PMREMGenerator(renderer); reflect("mountain"); }
   if (low) CAR.paint.clearcoat = 0;  // cheaper on phones
 }
 let blobTex = null, blobMat = null;  // a soft dark patch, so a vehicle sits on the ground even without real shadows

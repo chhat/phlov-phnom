@@ -32,7 +32,6 @@ h1{font-size:38px;line-height:1.7;margin:0}#who,#shopname{font-size:18px}
 .btn.main{background:var(--gold);color:var(--ink);font-weight:700}.btn.on{background:rgba(233,185,79,.28)}.btn:disabled{opacity:.42;cursor:default}
 .btn:focus-visible,.hint:focus-visible,.dot:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .dot{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}.dot.on{border:3px solid var(--text);box-shadow:0 0 0 2px var(--gold)}
-#driverrow{justify-content:center}
 #pick{position:fixed;inset:0;display:grid;place-items:safe center;padding:10px;overflow:auto;touch-action:auto;background:rgba(10,16,15,.88);text-align:center}#pick .card{width:min(900px,100%)}#picktitle{font-family:Moul,Kantumruy,serif;font-weight:400;font-size:20px;color:var(--gold)}#pick .row{justify-content:center;margin-bottom:0}
 #drivers{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px}
 .driver{width:calc(20% - 8px);min-width:96px;padding:0 0 6px;border-radius:12px;border:2px solid rgba(233,185,79,.35);background:#1d2b28;cursor:pointer;display:flex;flex-direction:column;overflow:hidden;line-height:1.4}.driver img{width:100%;aspect-ratio:3/5;object-fit:cover}.driver b{color:var(--gold)}.driver small{color:var(--mute);padding:0 4px}.driver.on{border-color:var(--text);box-shadow:0 0 0 2px var(--gold)}.driver:focus-visible{outline:2px solid var(--text);outline-offset:2px}
@@ -58,3 +57,89 @@ h1{font-size:38px;line-height:1.7;margin:0}#who,#shopname{font-size:18px}
 #online input{font:inherit;color:var(--text);background:var(--ink);border:1px solid var(--mute);border-radius:8px;padding:8px 10px;width:170px;text-align:center;user-select:text;-webkit-user-select:text}#ocodebox{font-size:24px;font-weight:700;margin:4px 0;user-select:text;-webkit-user-select:text}#oplayers{list-style:none;padding:0;margin:8px 0}#oplayers .me{color:var(--gold);font-weight:700}#omsg{color:#ffb59f;margin:6px 0;min-height:1.6em}
 #racers{left:max(14px,env(safe-area-inset-left));top:150px;background:var(--panel);padding:4px 12px;border-radius:12px;white-space:pre-line;font-size:13px;pointer-events:none;font-variant-numeric:tabular-nums}#stats{white-space:pre-line}
 @media(max-height:480px){#online .card{padding:6px 14px}#online .row{margin:4px 0}#online input,#online .btn{padding:4px 10px}#racers{top:118px;font-size:12px}}
+
+/* ---- the first screen: the live road behind, choices round it ---- */
+#faces,#vehrow,#kmrow,#go{min-width:0}
+#panel.home{display:block;padding:0;overflow:hidden;background:linear-gradient(90deg,rgba(14,18,22,.86),rgba(14,18,22,.5) 34%,transparent 54%),linear-gradient(0deg,rgba(14,18,22,.9),rgba(14,18,22,.45) 24%,transparent 42%);animation:fadein .45s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+body:has(#pick:not([hidden])) #panel{visibility:hidden}
+#panel.home>.card{position:absolute;inset:0;width:auto;max-width:1800px;margin:auto;background:none;border-radius:0;padding:16px 26px 16px;text-align:left;display:grid;column-gap:18px;row-gap:8px;grid-template-columns:minmax(0,540px) minmax(0,1fr);grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"title top" "lead stage" "faces stage" "veh stage" "km stage" "fill stage" "go stage" "cap cap" "maps maps"}
+.home #title{grid-area:title;font-size:40px;line-height:1.7;text-shadow:0 3px 14px rgba(0,0,0,.7);color:#ffd878;white-space:nowrap}
+.home #lead{grid-area:lead;margin:-8px 0 0;font-size:14px;color:#f1e3c4;text-shadow:0 1px 4px #000;max-width:none}
+.home #stats{display:none}
+.home #stage{grid-area:stage;min-width:0;min-height:0}
+.home #driverrow{grid-area:top;margin:0;justify-content:flex-end;align-self:start;align-items:center;gap:8px}
+.home #driverrow .btn{background:rgba(16,24,23,.75);padding:5px 12px;font-size:14px;white-space:nowrap;min-height:40px}
+#faces{grid-area:faces;display:flex;gap:8px}
+.face{flex:1;min-width:0;max-width:100px;display:flex;flex-direction:column;align-items:center;padding:0;border-radius:12px;border:2px solid rgba(233,185,79,.35);background:rgba(16,24,23,.8);cursor:pointer;overflow:hidden;line-height:1.35}
+.face img{width:100%;aspect-ratio:1;object-fit:cover}.face span{font-size:12px;padding:2px 2px 3px;white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
+#vehrow{grid-area:veh;display:flex;gap:6px}
+.veh{flex:1;min-width:0;max-width:90px;display:flex;flex-direction:column;align-items:center;padding:0;border-radius:10px;border:2px solid rgba(233,185,79,.3);background:rgba(16,24,23,.8);cursor:pointer;overflow:hidden;line-height:1.35}
+.veh img{width:100%;aspect-ratio:3/2;object-fit:cover}.veh span{font-size:12px;padding:1px 0 2px;white-space:nowrap}.veh.locked img{opacity:.45}
+#kmrow{grid-area:km;display:flex;gap:8px}
+.km{flex:1;max-width:172px;padding:4px 6px;border-radius:10px;border:1px solid rgba(233,185,79,.75);background:rgba(16,24,23,.75);cursor:pointer;font-weight:700;line-height:1.4;min-height:44px}
+.km small{display:block;font-weight:400;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.km.on{background:var(--gold);color:var(--ink)}.km:disabled{opacity:.55;cursor:default}
+.face.on,.veh.on{border-color:#ffd878;box-shadow:0 0 0 2px #ffd878,0 0 16px rgba(255,200,90,.55)}
+.home #go{grid-area:go;margin:0;justify-content:flex-start;align-items:stretch;flex-wrap:nowrap;gap:8px}
+.home #go .btn{background:rgba(16,24,23,.8);border-radius:14px;line-height:1.45}
+.home #go .btn small{font-size:12px;font-family:Kantumruy,sans-serif;font-weight:700}
+.home #go .btn.main{background:linear-gradient(#ffd97a,#d99c2b);color:#2a1a06;border-color:#ffe2a0;font-family:Moul,Kantumruy,serif;font-weight:400;font-size:23px;flex:1;padding:6px 18px 8px;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.home #go .btn[data-act=drive]:not(.main){font-weight:700}
+#mapcap{grid-area:cap;font-family:Moul,Kantumruy,serif;font-size:13px;color:#ffd878;text-shadow:0 1px 4px #000}#mapcap small{display:none;font-family:Kantumruy,sans-serif;color:var(--mute);margin-left:8px;font-size:12px}
+.home #maprow{grid-area:maps;margin:0;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;justify-content:flex-start;padding:3px;scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
+.home #maprow .btn{flex:1 0 150px;min-width:0;padding:0 0 5px;border:2px solid rgba(233,185,79,.4);border-radius:12px;overflow:hidden;background:rgba(16,24,23,.92);display:flex;flex-direction:column;text-align:center;line-height:1.4}
+.home #maprow img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#31453f}
+.home #maprow b{color:#ffd878;font-size:15px}.home #maprow span,.home #maprow small,.home #maprow em{font-size:11px;font-style:normal;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.home #maprow small{color:var(--mute);opacity:1}.home #maprow em{color:var(--gold)}
+.home #maprow .btn.on{border-color:#ffd878;box-shadow:0 0 0 2px #ffd878,0 0 18px rgba(255,200,90,.6);background:rgba(58,46,22,.95)}
+.home #keys,.home #opts{display:none}
+.home.setting #opts{display:flex;position:absolute;right:26px;top:64px;z-index:3;flex-direction:column;gap:8px;background:#1a2523;border:1px solid var(--gold);border-radius:12px;padding:12px 8px;text-align:left}
+.home.setting #keys{display:grid;position:absolute;right:26px;top:164px;z-index:3;background:#1a2523;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;margin:0;width:max-content}
+/* a thin Khmer corner frame */
+#orn{position:absolute;inset:6px;pointer-events:none;border:1px solid rgba(233,185,79,.35);border-radius:6px}
+#orn i{position:absolute;width:44px;height:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56' fill='none' stroke='%23e9b94f' stroke-width='2.4'%3E%3Cpath d='M3 52V14Q3 3 14 3H52'/%3E%3Cpath d='M9 34Q23 34 21 22Q19 14 13 18Q11 24 17 24M34 9Q34 23 22 21'/%3E%3Ccircle cx='11' cy='11' r='3' fill='%23e9b94f'/%3E%3C/svg%3E")}
+#orn i:nth-child(1){left:-3px;top:-3px}#orn i:nth-child(2){right:-3px;top:-3px;transform:rotate(90deg)}#orn i:nth-child(3){right:-3px;bottom:-3px;transform:rotate(180deg)}#orn i:nth-child(4){left:-3px;bottom:-3px;transform:rotate(270deg)}
+
+/* choosing the driver: full size on one side, the list on the other */
+#pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,430px);grid-template-rows:minmax(0,1fr);place-items:stretch;background:linear-gradient(90deg,transparent 40%,rgba(10,16,15,.75) 62%);animation:fadein .35s ease}
+#pickstage{min-width:0;min-height:0}
+#pick .card{width:100%;align-self:center;max-height:100%;overflow:auto;padding:14px 16px}
+#drivers{flex-direction:column;flex-wrap:nowrap;gap:7px}
+.driver{width:100%;min-width:0;flex-direction:row;align-items:center;gap:10px;padding:0;text-align:left;flex-shrink:0}.driver img{width:70px;height:70px;aspect-ratio:1;object-fit:cover}.driver span{display:flex;flex-direction:column;line-height:1.5;min-width:0;padding-right:8px}.driver small{padding:0}
+
+@media(min-width:1700px) and (min-height:900px){#panel.home>.card{grid-template-columns:minmax(0,620px) minmax(0,1fr);row-gap:14px}.home #title{font-size:52px}.face{max-width:116px}.veh{max-width:98px}.home #maprow b{font-size:18px}.home #maprow span,.home #maprow small,.home #maprow em{font-size:13px}}
+/* a phone or tablet held upright: the car on top, the choices below */
+@media(max-width:1100px) and (orientation:portrait){
+#panel.home{background:linear-gradient(rgba(14,18,22,.62),transparent 16%,transparent 34%,rgba(14,18,22,.92) 54%)}
+#panel.home>.card{padding:10px 12px;row-gap:6px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(110px,1fr) auto auto auto auto auto auto auto;grid-template-areas:"title" "stage" "faces" "veh" "cap" "maps" "km" "go" "top"}
+.home #title{font-size:30px;text-align:center}.home #lead{display:none}#faces,#vehrow{justify-content:center}
+.face span{font-size:11px}.veh span{font-size:11px}#mapcap small{display:inline}
+.home #maprow .btn{flex:0 0 168px;justify-content:flex-start}.home #maprow small{display:none}.home #maprow span{font-size:13px;white-space:normal;overflow:visible;padding:0 6px;line-height:1.5}.home #maprow em{font-size:12px}.home #maprow em:empty{display:none}
+.home #go .btn.main{font-size:19px;padding:4px 8px 6px}.home #go .btn{padding:4px 10px;font-size:13px}
+.home #driverrow{justify-content:center;flex-wrap:nowrap;gap:5px}.home #driverrow .btn{font-size:12px;padding:3px 8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.home.setting #opts{top:auto;bottom:62px}.home.setting #keys{display:none}
+#pick{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,1fr) auto;background:linear-gradient(transparent 32%,rgba(10,16,15,.85) 48%);padding:8px}
+#drivers{gap:5px}.driver img{width:54px;height:54px}.driver small{font-size:12px}#pick .card{padding:8px 10px}}
+/* a phone held sideways */
+@media(max-height:480px) and (orientation:landscape){
+#panel.home{place-items:initial;background:linear-gradient(90deg,rgba(14,18,22,.9),rgba(14,18,22,.6) 46%,transparent 66%)}
+#panel.home>.card{padding:8px 14px;row-gap:5px;column-gap:12px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"title top" "faces stage" "veh stage" "maps stage" "km go"}
+.home #title{font-size:22px;line-height:1.6}.home #lead,#mapcap,#orn{display:none}
+.face{max-width:64px}.face span{font-size:10px}.veh{max-width:66px}.veh span{font-size:10px}
+.home #maprow{align-self:stretch;min-height:0}.home #maprow .btn{flex:0 0 118px;justify-content:flex-start;padding-bottom:2px}.home #maprow img{aspect-ratio:auto;height:64px;flex:1;min-height:0}.home #maprow small,.home #maprow span{display:none}.home #maprow b{font-size:13px}
+.km small{font-size:10px}.home #driverrow .btn{font-size:12px;padding:3px 8px;min-height:38px}
+.home #go{align-self:end}.home #go .btn{padding:3px 8px;font-size:12px}.home #go .btn small{font-size:10px}.home #go .btn.main{font-size:17px;padding:2px 8px 4px}
+.home.setting #opts{top:50px;right:14px}.home.setting #keys{display:none}
+#pick{grid-template-columns:minmax(0,1fr) minmax(280px,420px);padding:6px}#pick .card{padding:4px 10px}#picktitle{font-size:15px}#drivers{gap:4px;margin-top:4px}.driver img{width:46px;height:46px}.driver small{display:block;font-size:11px}.driver b{font-size:13px}#pick .row{margin-top:4px}}
+
+/* the gear stays on top of the settings it opens, so it can close them again */
+.home #setbtn{position:relative;z-index:4}
+/* a low laptop screen: everything a size smaller, so the map names stay in view */
+@media(min-height:481px) and (max-height:700px) and (orientation:landscape){
+#panel.home>.card{padding:8px 22px 10px;row-gap:5px}.home #title{font-size:28px;line-height:1.55}.home #lead{display:none}
+.face{max-width:74px}.face span{font-size:11px}.veh{max-width:70px}.veh span{font-size:11px}
+.home #maprow img{aspect-ratio:auto;height:62px;flex-shrink:0}.home #maprow span,.home #maprow small{display:none}.home #maprow b{font-size:14px}
+.home #go .btn{padding:4px 12px}.home #go .btn.main{font-size:19px;padding:3px 16px 5px}}
+/* a small phone held upright: less picture, so the map names stay in view */
+@media(max-width:700px) and (max-height:700px) and (orientation:portrait){
+#panel.home>.card{padding:8px 12px;row-gap:4px}.home #title{font-size:24px;line-height:1.5}.face{max-width:60px}.veh{max-width:56px}
+.home #maprow img{aspect-ratio:auto;height:54px;flex-shrink:0}.home #maprow span{display:none}}
