@@ -2,11 +2,13 @@
 // The rules: walking, getting in, driving, fuel, rocks, wind, crashes, winning, and everything on the screen.
 const Q = new URLSearchParams(location.search), TEST = Q.has("selftest"), TOUCH = matchMedia("(pointer:coarse)").matches || Q.has("touch"), KEY = TEST ? "phlov-phnom-test" : "phlov-phnom-1", H = 1 / 120;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-const fresh = () => ({ money: 0, own: {}, driver: 0, best: LEVELS.map(() => 0), done: LEVELS.map(() => false), map: "mountain", crashes: 0, sound: true, quality: "auto", cont: null, look: Object.fromEntries(IDS.map(i => [i, { paint: SPECS[i].colors, rim: RIMS[0], flag: i === "truck", stripe: i === "sport" }])) });
+const fresh = () => ({ money: 0, own: {}, driver: 0, best: LEVELS.map(() => 0), done: LEVELS.map(() => false), map: "mountain", crashes: 0, sound: true, quality: "auto", conts: {}, look: Object.fromEntries(IDS.map(i => [i, { paint: SPECS[i].colors, rim: RIMS[0], flag: i === "truck", stripe: i === "sport" }])) });
 let firstTime = true; try { const d = JSON.parse(localStorage.getItem(KEY)); firstTime = !d || d.driver === undefined; } catch (e) { }
 let D = fresh(); try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.best) && d.look && d.look.truck) { D = { ...D, ...d, look: { ...D.look, ...d.look } }; if (d.money === undefined && d.cont && PRICE[d.cont.car]) D.own[d.cont.car] = true; } } catch (e) { }  // a journey saved before the market keeps its vehicle
 for (const k of ["best", "done"]) D[k] = LEVELS.map((l, i) => D[k][i] || fresh()[k][i]);  // a save from before the newer maps
 const nextLevel = lv => LEVELS[lv + 1] && LEVELS[lv + 1].map === LEVELS[lv].map ? lv + 1 : 0, mapOf = l => l.map || "mountain", homeLevel = () => Math.max(0, LEVELS.findIndex(l => mapOf(l) === D.map));
+// each road keeps its own saved place (D.conts, by map); a save from when there was only one goes under its own road
+const mapAt = lv => mapOf(LEVELS[lv]); if (D.cont && LEVELS[D.cont.level]) D.conts[mapAt(D.cont.level)] = D.cont; delete D.cont;
 const LEADS = { mountain: "ដឹកកញ្ចប់អាថ៌កំបាំងទៅកំពូលភ្នំ។ ធ្លាក់ ឬក្រឡាប់ម្តង ត្រឡប់មក 0 គ.ម. វិញ!", desert: "ដឹកកញ្ចប់ឆ្លងវាលខ្សាច់។ ផ្លូវខ្សាច់ ផ្លូវសើម ផ្លូវដី និងកង់កៅស៊ូ បើកខុសគ្នាទាំងអស់!", forest: "ព្រៃក្រាស់! ប្រយ័ត្នភក់ និងដើមឈើដួលលើផ្លូវ។", beach: "បើកតាមមាត់សមុទ្រ៖ ខ្សាច់ ស្ពានឈើ និងទឹករលកសាចឡើង។", snow: "ព្រិលធ្លាក់! ផ្លូវទឹកកករអិលខ្លាំង ហ្វ្រាំងឱ្យមុន។", rice: "ផ្លូវភូមិកាត់វាលស្រែ។ ប្រយ័ត្នក្របី គំនរចំបើង ភក់ និងស្ពានឈើ!", city: "ចរាចរណ៍ទីក្រុង! គេចឡាន និងរ៉ឺម៉ក ហើយកុំភ្លេចចាក់សាំង។" };
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { } };
 const G = { state: "menu", paused: false, level: 0, road: null, id: null, car: null, fuel: 100, time: 0, rocks: [], env: { grip: 1, wind: 0, engine: true, hold: false }, warn: null, last: null, reason: "" };
@@ -105,7 +107,7 @@ function boardPose(k, to) {
 }
 function leave() { if (G.online || G.state !== "drive" || G.car.at.s > -6 || G.car.v.length() > 1.5) return; const c = G.car; G.state = "walk"; scene.add(you); you.scale.setScalar(1); you.rotation.set(0, 0, 0); P.x = c.p.x + c.X.x * 2.2; P.z = c.p.z + c.X.z * 2.2; P.ry = look.yaw = c.at.h; standMate(P.x - c.Z.x, P.z - c.Z.z); G.car = null; G.id = null; G.env.engine = true; }
 function again(level, id) { if (!owns(id)) return toWalk(level); newRun(level); G.id = id; const c = parked[id].car; c.put(G.road, -26, 0); enter(id); show(null); }
-function goOn() { const k = D.cont; if (!k) return; newRun(k.level, k.s); const n = nOf(k.s); while (G.road.end < n + 60) { G.road.grow(); if (G.road.pts.length > 1200) G.road.drop(G.road.end - 600); } G.road.drop(Math.max(0, n - 5 * CH)); if (!k.m) { G.road.fuels = G.road.fuels.filter(f => f.n > n); G.road.falls = G.road.falls.filter(f => f.n > n + 8); } G.id = k.car; parked[k.car].car.put(G.road, k.s, clamp(k.d, -2.4, 2.4)); const p = G.road.place(k.s, 0); world.origin(p.x, p.z); while (world.stream(n, 99)); G.fuel = k.fuel; G.time = k.time; G.paid = k.paid ?? k.s; G.cheated = !!k.cheated; G.lastKm = Math.floor(k.s / 1000); enter(k.car); $("note").classList.remove("on"); if (k.m) moving(k.m); show(null); G.count = 3; }
+function goOn() { const k = D.conts[D.map]; if (!k) return; newRun(k.level, k.s); const n = nOf(k.s); while (G.road.end < n + 60) { G.road.grow(); if (G.road.pts.length > 1200) G.road.drop(G.road.end - 600); } G.road.drop(Math.max(0, n - 5 * CH)); if (!k.m) { G.road.fuels = G.road.fuels.filter(f => f.n > n); G.road.falls = G.road.falls.filter(f => f.n > n + 8); } G.id = k.car; parked[k.car].car.put(G.road, k.s, clamp(k.d, -2.4, 2.4)); const p = G.road.place(k.s, 0); world.origin(p.x, p.z); while (world.stream(n, 99)); G.fuel = k.fuel; G.time = k.time; G.paid = k.paid ?? k.s; G.cheated = !!k.cheated; G.lastKm = Math.floor(k.s / 1000); enter(k.car); $("note").classList.remove("on"); if (k.m) moving(k.m); show(null); G.count = 3; }
 // everything that moves, so that coming back is exactly the moment you left: a car on its way over the edge still goes over the edge
 function motion() { const c = G.car, l = v => v.toArray(); return { p: l(c.p), v: l(c.v), w: l(c.w), q: l(c.q), steer: c.steer, comp: c.wheels.map(w => w.comp), over: G.over, out: G.out, took: G.road.fuels.filter(f => f.took).map(f => f.n), falls: G.road.falls.filter(f => f.state).map(f => ({ n: f.n, state: f.state, t: f.t || 0, out: f.list.map(r => !!r.out) })), rocks: G.rocks }; }
 function moving(m) {
@@ -113,15 +115,15 @@ function moving(m) {
   for (const f of road.fuels) if (m.took.includes(f.n)) f.took = true; for (const o of m.falls) { const f = road.falls.find(f => f.n === o.n); if (f) { f.state = o.state; f.t = o.t; f.list.forEach((r, i) => { r.out = o.out[i]; }); } }
 }
 function resume() { show(null); if (!G.online && G.state === "drive" && G.car.v.length() > 1) G.count = 3; }
-function keep() {  // one saved place, only while safely on the road; falling never saves. An online race is never saved
+function keep() {  // one saved place per road, only while safely on the road; falling never saves. An online race is never saved
   if (G.online || G.state !== "drive" || !G.car) return; const a = G.car.at; if (a.s < 5) return;
-  D.cont = a.over < 0 && G.car.Y.y > .5 ? { level: G.level, car: G.id, s: a.s, d: a.d, fuel: G.fuel, time: G.time, paid: G.paid, cheated: G.cheated, m: motion() } : null; best(); store();
+  D.conts[mapAt(G.level)] = a.over < 0 && G.car.Y.y > .5 ? { level: G.level, car: G.id, s: a.s, d: a.d, fuel: G.fuel, time: G.time, paid: G.paid, cheated: G.cheated, m: motion() } : null; best(); store();
 }
 function best() { const s = Math.min(G.car.at.s, G.road.len); if (s > D.best[G.level]) D.best[G.level] = s; }
 function crash(why) { if (G.state !== "drive") return; if (G.online) { G.state = "crash"; G.reason = why; G.over = 0; G.warn = null; Sound.sad(); return note(WHY[why][0] + "\nត្រឡប់ទៅ 0 គ.ម. វិញ!"); }  // the saved journey and the records are left alone
-  G.state = "crash"; G.reason = why; G.over = 0; G.reach = Math.max(0, G.car.at.s); G.old = D.best[G.level]; best(); D.crashes++; D.cont = null; store(); Sound.sad(); G.warn = null; }
+  G.state = "crash"; G.reason = why; G.over = 0; G.reach = Math.max(0, G.car.at.s); G.old = D.best[G.level]; best(); D.crashes++; delete D.conts[mapAt(G.level)]; store(); Sound.sad(); G.warn = null; }
 function win() { if (G.online) { G.state = "won"; G.over = 0; earn(G.cheated ? 0 : LEVELS[G.level].km * PER_WIN_KM); store(); Sound.win(); onlineFinish(); return note("ដល់ហើយ!"); }
-  G.state = "won"; G.over = 0; best(); D.done[G.level] = true; D.cont = null; const prize = G.cheated ? 0 : LEVELS[G.level].km * PER_WIN_KM; earn(prize); store(); Sound.win(); if (nextLevel(G.level)) note("ដឹកដល់ " + LEVELS[G.level].km + " គ.ម. ហើយ!" + (prize ? "\nបានរង្វាន់ " + riel(prize) : "")); }
+  G.state = "won"; G.over = 0; best(); D.done[G.level] = true; delete D.conts[mapAt(G.level)]; const prize = G.cheated ? 0 : LEVELS[G.level].km * PER_WIN_KM; earn(prize); store(); Sound.win(); if (nextLevel(G.level)) note("ដឹកដល់ " + LEVELS[G.level].km + " គ.ម. ហើយ!" + (prize ? "\nបានរង្វាន់ " + riel(prize) : "")); }
 // arriving goes straight on: the next road, the same driver and vehicle, a full tank, after 3, 2, 1. Only the last road ends on a screen.
 function onward() { const lv = nextLevel(G.level); again(lv, G.id); G.count = 3; note("បន្តទៅ " + LEVELS[lv].km + " គ.ម.!"); }
 
@@ -271,12 +273,12 @@ function show(kind, level) {
   const go = $("go"); go.replaceChildren(); $("stats").textContent = ""; $("panel").classList.toggle("home", kind === "menu"); $("panel").classList.remove("setting"); const add = (t, f, main, small) => { const b = el("button", "btn" + (main ? " main" : ""), t); if (small) b.append(el("small", "", small)); if (f) b.onclick = () => { Sound.start(); f(); }; else b.disabled = true; go.append(b); return b; };
   for (const i of ["driverrow", "maprow", "faces", "vehrow", "kmrow", "stage", "mapcap", "setbtn", "orn"]) $(i).hidden = kind !== "menu"; $("keys").hidden = kind !== "menu" && kind !== "pause"; $("opts").hidden = $("keys").hidden;
   if (kind === "menu") menuPanel(add);
-  if (kind === "ask") {  // one saved place only: never throw it away without asking
-    const k = D.cont; $("title").textContent = "ចាប់ផ្តើមថ្មីមែនទេ?"; $("lead").textContent = `អ្នកមានដំណើររក្សាទុកនៅ ${(k.s / 1000).toFixed(2)} / ${LEVELS[k.level].km} គ.ម.។ បើចាប់ផ្តើមថ្មី ហើយបើកចេញ កន្លែងនោះនឹងបាត់។`;
+  if (kind === "ask") {  // never throw a saved place away without asking
+    const k = D.conts[D.map]; $("title").textContent = "ចាប់ផ្តើមថ្មីមែនទេ?"; $("lead").textContent = `អ្នកមានដំណើររក្សាទុកនៅ ${(k.s / 1000).toFixed(2)} / ${LEVELS[k.level].km} គ.ម.។ បើចាប់ផ្តើមថ្មី ហើយបើកចេញ កន្លែងនោះនឹងបាត់។`;
     add("បន្តដំណើរចាស់", goOn, true); add(`ចាប់ផ្តើម ${LEVELS[level].km} គ.ម. ថ្មី`, () => again(level, menuCar())); add("ត្រឡប់", () => show("menu"));
   }
   if (kind === "pause" && G.online) { $("title").textContent = "ការប្រណាំងនៅបន្ត"; $("lead").textContent = "អ្នកផ្សេងមិនឈប់រង់ចាំទេ។"; add("បន្តលេង", resume, true); add("ចាប់ផ្តើមពី 0 គ.ម.", () => race(0, 0)); add("ចេញពីបន្ទប់", () => home()); }
-  else if (kind === "pause") { $("title").textContent = "សម្រាកសិន"; $("lead").textContent = G.state === "drive" && G.car.at.s > 5 ? "បើចាកចេញ អ្នកអាចបន្តពីកន្លែងនេះបាន រហូតដល់ធ្លាក់ម្តង។" : "កញ្ចប់រង់ចាំអ្នក។"; add("បន្តលេង", resume, true); if (G.car) add("ចាប់ផ្តើមពី 0 គ.ម.", () => { D.cont = null; store(); again(G.level, G.id); }); add("ទៅទំព័រដើម", () => { keep(); home(); }); }
+  else if (kind === "pause") { $("title").textContent = "សម្រាកសិន"; $("lead").textContent = G.state === "drive" && G.car.at.s > 5 ? "បើចាកចេញ អ្នកអាចបន្តពីកន្លែងនេះបាន រហូតដល់ធ្លាក់ម្តង។" : "កញ្ចប់រង់ចាំអ្នក។"; add("បន្តលេង", resume, true); if (G.car) add("ចាប់ផ្តើមពី 0 គ.ម.", () => { delete D.conts[mapAt(G.level)]; store(); again(G.level, G.id); }); add("ទៅទំព័រដើម", () => { keep(); home(); }); }
 }
 function ending() {
   const id = G.id, lv = G.level, won = G.state === "won"; show(won ? "won" : "crash"); const go = $("go"), add = (t, f, main) => { const b = el("button", "btn" + (main ? " main" : ""), t); b.onclick = f; go.append(b); return b; }, m = Math.floor(G.time / 60), clock = `${m}:${String(Math.floor(G.time % 60)).padStart(2, "0")}`;

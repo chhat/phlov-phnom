@@ -41,8 +41,9 @@ function menuPanel(add) {
   }
   const on = $("maprow").querySelector(".on"), row = $("maprow"); row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
   $("driverbtn").textContent = "មើលតួអង្គ"; $("marketbtn").textContent = "ផ្សារយាន · " + riel(D.money); $("onlinebtn").textContent = "Online";
-  if (D.cont) add("បន្តដំណើរ", goOn, true, `${SPECS[D.cont.car].name} · ${(D.cont.s / 1000).toFixed(2)} / ${LEVELS[D.cont.level].km} គ.ម.`).dataset.act = "cont";
-  add(D.cont ? "ចេញដំណើរថ្មី" : "ចេញដំណើរ", () => D.cont ? show("ask", lv) : again(lv, menuCar()), !D.cont, `${MAPINFO[map][0]} · ${LEVELS[lv].km} គ.ម. · ${SHORT[menuCar()]} · ${DRIVERS[D.driver].name}`).dataset.act = "drive";
+  const k = D.conts[map];
+  if (k) add("បន្តដំណើរ", goOn, true, `${SPECS[k.car].name} · ${(k.s / 1000).toFixed(2)} / ${LEVELS[k.level].km} គ.ម.`).dataset.act = "cont";
+  add(k ? "ចេញដំណើរថ្មី" : "ចេញដំណើរ", () => k ? show("ask", lv) : again(lv, menuCar()), !k, `${MAPINFO[map][0]} · ${LEVELS[lv].km} គ.ម. · ${SHORT[menuCar()]} · ${DRIVERS[D.driver].name}`).dataset.act = "drive";
   add("យានដ្ឋាន", () => toWalk(lv), false, "ដើរ · តុបតែងឡាន").dataset.act = "garage";
 }
 
